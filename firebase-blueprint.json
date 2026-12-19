@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "NicknameReservation": {
+      "title": "NicknameReservation",
+      "description": "Immutable global reservation record guaranteeing unique character nicknames across all online players.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who permanently claimed this nickname.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Trimmed display nickname chosen by the player (1 to 12 characters).",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the nickname was permanently reserved."
+        }
+      },
+      "required": ["ownerId", "displayName", "createdAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Player identity document linking an authenticated account to its permanent nickname.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Permanent trimmed character nickname (1 to 12 characters).",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "nicknameKey": {
+          "type": "string",
+          "description": "Deterministic collision-free key matching the document ID in /nicknames.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^n_[0-9a-f]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation or latest admin update."
+        }
+      },
+      "required": ["ownerId", "nickname", "nicknameKey", "createdAt", "updatedAt"]
+    },
+    "ServerConfig": {
+      "title": "ServerConfig",
+      "description": "Admin-managed live game settings including announcement, EXP/Gold multipliers, and maintenance mode.",
+      "type": "object",
+      "properties": {
+        "announcement": {
+          "type": "string",
+          "description": "Server announcement displayed to players (0 to 200 characters).",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "expRate": {
+          "type": "number",
+          "description": "Global experience multiplier (0.5 to 10)."
+        },
+        "goldRate": {
+          "type": "number",
+          "description": "Global gold multiplier (0.5 to 10)."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "When true, only admins may start a new session."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest configuration update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who updated the config.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["announcement", "expRate", "goldRate", "maintenanceMode", "updatedAt", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/nicknames/{nicknameKey}": {
+      "schema": { "$ref": "#/entities/NicknameReservation" },
+      "description": "Global unique nickname index keyed by deterministic UTF-8 hex key (n_<hex>)."
+    },
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player identity record keyed by Firebase Auth UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Optional server-seeded admin UID registry (read-self only, client writes denied)."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/ServerConfig" },
+      "description": "Global game server settings document at /config/server."
+    }
+  }
+}

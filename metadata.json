@@ -1,0 +1,6 @@
+{
+  "name": "환장 온라인",
+  "description": "비정상적인 가상현실 세계관과 실시간 스킬 융합, 억까 닉네임 개그가 어우러진 2D 액션 RPG 기초",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
